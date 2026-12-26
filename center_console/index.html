@@ -16,16 +16,18 @@
     }
 
     main {
+      position: relative;
       width: min(100vw, 177.7778dvh);
       aspect-ratio: 16 / 9;
       background: #20282b;
       display: grid;
-      place-content: center;
-      justify-items: center;
-      gap: 1rem;
+      grid-template-rows: minmax(0, 1fr) auto;
     }
 
     h1 { margin: 0; }
+    #app { display: grid; place-content: center; justify-items: center; gap: 1rem; }
+    #app h1:focus { outline: none; }
+    #feedback { position: absolute; left: 1rem; top: 0.75rem; }
 
     button {
       padding: 0.85rem 2.5rem;
@@ -38,21 +40,289 @@
     }
 
     button:active { background: #81c7b3; }
+
+    .bottom-bar {
+      position: relative;
+      box-sizing: border-box;
+      height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.25rem 0.75rem;
+      border-top: 1px solid #40524f;
+      background: #192021;
+    }
+    .bar-rise {
+      position: absolute;
+      width: 9rem;
+      height: 1rem;
+      top: -1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .app-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+      overflow-x: auto;
+    }
+    .app-bar button {
+      display: grid;
+      place-items: center;
+      flex: none;
+      min-width: 3.5rem;
+      min-height: 3.5rem;
+      padding: 0.5rem;
+      background: #303e3c;
+    }
+    .app-bar button:focus-visible { outline-offset: -3px; }
+    .app-bar button[data-app="home"] {
+      position: absolute;
+      left: 50%;
+      bottom: 0.4rem;
+      transform: translateX(-50%);
+      width: 4.125rem;
+      height: 4.125rem;
+      border-radius: 50%;
+      border: 1px solid #56756c;
+    }
+    .app-bar button[aria-current="page"] { background: #304e46; }
+    .app-bar img { width: 1.75rem; height: 1.75rem; }
+    .app-bar [data-app="home"] img { width: 2rem; height: 2rem; }
+    .keys {
+      flex: none;
+      min-height: 3.5rem;
+      padding: 0.75rem;
+      background: transparent;
+      color: #a7e2d1;
+      font-size: 1rem;
+    }
+
+    dialog {
+      box-sizing: border-box;
+      max-height: 90dvh;
+      width: min(34rem, 96vw);
+      padding: 1.25rem;
+      border: 1px solid #577369;
+      border-radius: 0.6rem;
+      color: inherit;
+      background: #20282b;
+    }
+
+    dialog::backdrop { background: #101416db; }
+    dialog h2 { margin: 0; }
+    .sheet-header, .sheet-body { display: flex; align-items: center; gap: 1.25rem; }
+    .sheet-header { justify-content: space-between; }
+    .sheet-header button { padding: 0.55rem 1rem; font-size: 1rem; }
+    .sheet-body { margin-top: 1rem; justify-content: center; flex-wrap: wrap; }
+    .hardware { width: 12rem; display: grid; gap: 0.3rem; }
+    .hardware button {
+      color: #eef6f3;
+      background: linear-gradient(#475350, #2e3937);
+      border: 1px solid #62716c;
+      padding: 0.4rem;
+      min-height: 2.4rem;
+    }
+    .hardware button:active { color: #152420; background: #a7e2d1; }
+    .dial {
+      width: 9.4rem;
+      aspect-ratio: 1;
+      margin: auto;
+      display: grid;
+      place-content: center;
+      grid-template-columns: repeat(3, 2.6rem);
+      border: 0.45rem solid #4a5553;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 24%, #53605b, #29332f 75%);
+      box-shadow: inset 0 0 0 2px #708079, 0 3px 5px #1118;
+    }
+    .dial button { background: transparent; border: 0; padding: 0; }
+    .seek, .nav-row { display: grid; gap: 0.35rem; }
+    .seek { grid-template-columns: 1fr 1fr; margin-top: -1.6rem; }
+    .seek button {
+      min-height: 4rem;
+      padding-top: 1.5rem;
+      mask-image: radial-gradient(ellipse 5.25rem 3.6rem at right -0.7rem, transparent 98%, black 100%);
+    }
+    .seek button + button {
+      mask-image: radial-gradient(ellipse 5.25rem 3.6rem at left -0.7rem, transparent 98%, black 100%);
+    }
+    .nav-row { grid-template-columns: repeat(3, 1fr); }
+    dialog ol { padding: 0; margin: 0; list-style: none; font-size: 0.9rem; }
+    dialog li { padding: 0.2rem 0; }
+    dialog kbd { display: inline-block; min-width: 2rem; color: #a7e2d1; }
+    dialog output { display: block; min-height: 1.5em; margin-top: 0.75rem; text-align: center; }
   </style>
 </head>
 <body>
   <main>
-    <h1 aria-live="polite">Test</h1>
-    <button type="button">Press</button>
+    <div id="app"></div>
+    <output id="feedback" aria-live="polite"></output>
+    <footer class="bottom-bar">
+      <svg class="bar-rise" viewBox="0 0 144 16" aria-hidden="true">
+        <path d="M0 15.5 C34 15.5 43 1.5 72 1.5 S110 15.5 144 15.5 V16 H0Z" fill="#192021"/>
+        <path d="M0 15.5 C34 15.5 43 1.5 72 1.5 S110 15.5 144 15.5" fill="none" stroke="#40524f"/>
+      </svg>
+      <nav class="app-bar" aria-label="Apps"></nav>
+      <button class="keys" type="button" aria-haspopup="dialog">K · Keybinds</button>
+    </footer>
   </main>
+  <dialog aria-labelledby="key-title">
+    <div class="sheet-header">
+      <h2 id="key-title">M buttons</h2>
+      <form method="dialog"><button>Close</button></form>
+    </div>
+    <div class="sheet-body">
+      <div class="hardware" role="group" aria-label="Manual controls">
+        <div class="dial" role="group" aria-label="Volume dial">
+          <button data-m="1">+</button>
+          <button data-m="1+2">⏯</button>
+          <button data-m="2">−</button>
+        </div>
+        <div class="seek">
+          <button data-m="3">◀◀</button><button data-m="4">▶▶</button>
+        </div>
+        <button data-m="5">Select</button>
+        <div class="nav-row">
+          <button data-m="6">⌂</button><button data-m="7">☰</button><button data-m="8">↶</button>
+        </div>
+        <button data-m="9">Nav</button>
+        <button data-m="0">Talk</button>
+      </div>
+      <ol aria-label="Keyboard shortcuts"></ol>
+    </div>
+    <output aria-live="polite"></output>
+  </dialog>
+  <script src="apps/home/home.js"></script>
   <script>
-    const statusHeading = document.querySelector("h1");
+    const app = document.querySelector("#app");
+    const feedbackDisplay = document.querySelector("#feedback");
     let count = 0;
 
-    document.querySelector("button").addEventListener("click", () => {
-      count += 1;
-      statusHeading.textContent = `Pressed ${count} ${count === 1 ? "time" : "times"}`;
+    const appBar = document.querySelector(".app-bar");
+    const panelApps = [{ folder: "home", name: "Home", open: openHome }];
+    for (const entry of panelApps) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.app = entry.folder;
+      button.title = entry.name;
+      const icon = document.createElement("img");
+      icon.src = `apps/${entry.folder}/icon.svg`;
+      icon.alt = entry.name;
+      button.append(icon);
+      button.addEventListener("click", entry.open);
+      appBar.append(button);
+    }
+
+    function openHome() {
+      feedbackDisplay.value = "";
+      appBar.querySelector('[data-app="home"]').setAttribute("aria-current", "page");
+      showHome(app, openTest);
+    }
+
+    function openTest() {
+      appBar.querySelector('[data-app="home"]').removeAttribute("aria-current");
+      app.innerHTML = '<h1 aria-live="polite">Test</h1><button id="press" type="button">Press</button>';
+      count = 0;
+      feedbackDisplay.value = "";
+      const press = app.querySelector("button");
+      press.addEventListener("click", () => {
+        count += 1;
+        app.querySelector("h1").textContent = `Pressed ${count} ${count === 1 ? "time" : "times"}`;
+      });
+      press.focus();
+    }
+
+    const actions = new Map([
+      ["1", "Volume up"], ["2", "Volume down"], ["1+2", "Play / pause (dial press)"],
+      ["3", "Seek back / previous"], ["4", "Seek forward / next"], ["5", "Select"],
+      ["6", "Home"], ["7", "Menu"], ["8", "Back"], ["9", "Navigation"], ["0", "Talk"]
+    ]);
+    const sheet = document.querySelector("dialog");
+    const list = sheet.querySelector("ol");
+    for (const [shortcut, label] of actions) {
+      const row = document.createElement("li");
+      const key = document.createElement("kbd");
+      key.textContent = shortcut;
+      const control = sheet.querySelector(`[data-m="${shortcut}"]`);
+      control.setAttribute("aria-label", `${label} (keys ${shortcut})`);
+      if (shortcut.length === 1) control.setAttribute("aria-keyshortcuts", shortcut);
+      control.title = `${shortcut} · ${label}`;
+      control.addEventListener("click", () => pressManualButton(shortcut));
+      row.append(key, label);
+      list.append(row);
+    }
+
+    function toggleSheet() {
+      if (sheet.open) sheet.close();
+      else sheet.showModal();
+    }
+
+    let volume = 50;
+    let paused = false;
+    function pressManualButton(shortcut) {
+      let feedback = actions.get(shortcut);
+      if (shortcut === "6" || (shortcut === "8" && app.querySelector("#press"))) {
+        if (sheet.open) sheet.close();
+        openHome();
+      } else if (shortcut === "5") {
+        if (sheet.open) sheet.close();
+        app.querySelector("button").click();
+      } else if (shortcut === "1" || shortcut === "2") {
+        volume = Math.max(0, Math.min(100, volume + (shortcut === "1" ? 5 : -5)));
+        feedback = `Volume ${volume}%`;
+      } else if (shortcut === "1+2") {
+        paused = !paused;
+        feedback = paused ? "Paused" : "Playing";
+      }
+      feedbackDisplay.value = `M${shortcut === "0" ? "10" : shortcut} · ${feedback}`;
+      sheet.querySelector("output").value = feedbackDisplay.value;
+    }
+
+    document.querySelector(".keys").addEventListener("click", toggleSheet);
+    const heldDialKeys = new Set();
+    let dialChord = false;
+    let volumeRepeated = false;
+    document.addEventListener("keydown", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      const key = event.key;
+      if (key === "1" || key === "2") {
+        if (event.repeat) {
+          if (heldDialKeys.has(key) && !dialChord) {
+            volumeRepeated = true;
+            pressManualButton(key);
+          }
+          return;
+        }
+        heldDialKeys.add(key);
+        if (heldDialKeys.size === 2 && !dialChord) {
+          dialChord = true;
+          pressManualButton("1+2");
+        }
+      } else if (!event.repeat) {
+        if (key.toLowerCase() === "k") toggleSheet();
+        else if (actions.has(key)) pressManualButton(key);
+      }
     });
+
+    // Defer a single tap until release so a dial press doesn't also change volume.
+    document.addEventListener("keyup", (event) => {
+      if (!heldDialKeys.delete(event.key)) return;
+      if (!dialChord && !volumeRepeated) pressManualButton(event.key);
+      if (!heldDialKeys.size) {
+        dialChord = false;
+        volumeRepeated = false;
+      }
+    });
+    window.addEventListener("blur", () => {
+      heldDialKeys.clear();
+      dialChord = false;
+      volumeRepeated = false;
+    });
+    openHome();
   </script>
 </body>
 </html>
