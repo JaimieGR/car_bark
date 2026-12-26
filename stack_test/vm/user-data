@@ -1,0 +1,40 @@
+#cloud-config
+hostname: car-bark
+users:
+  - name: driver
+    shell: /bin/bash
+    groups: [audio, video]
+    lock_passwd: true
+package_update: true
+packages: [xserver-xorg, lightdm, lightdm-gtk-greeter, openbox, firefox-esr, pulseaudio, dbus-x11]
+mounts:
+  - ["LABEL=CARBARK", /mnt/car-bark, iso9660, "ro,nofail", "0", "0"]
+write_files:
+  - path: /etc/apt/apt.conf.d/90car-bark
+    content: |
+      APT::Install-Recommends "false";
+  - path: /etc/lightdm/lightdm.conf.d/90-car-bark.conf
+    content: |
+      [Seat:*]
+      autologin-user=driver
+      autologin-user-timeout=0
+      autologin-session=car-bark
+  - path: /usr/share/xsessions/car-bark.desktop
+    content: |
+      [Desktop Entry]
+      Name=Car Bark
+      Type=Application
+      Exec=/usr/local/bin/car-bark-session
+  - path: /usr/local/bin/car-bark-session
+    permissions: '0755'
+    content: |
+      #!/bin/sh
+      openbox &
+      xset s off
+      xset -dpms
+      pulseaudio --start
+      exec firefox-esr --kiosk file:///mnt/car-bark/console/index.html
+runcmd:
+  - [systemctl, set-default, graphical.target]
+  - [systemctl, enable, lightdm]
+  - [systemctl, restart, lightdm]

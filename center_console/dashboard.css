@@ -1,0 +1,71 @@
+#app { display: block; min-height: 0; overflow: auto; }
+#app:has(> h1), #app:has(> img) { display: grid; place-content: center; justify-items: center; }
+.dashboard, .single-screen, .library {
+  box-sizing: border-box;
+  height: 100%;
+  padding: clamp(12px, 2.4vw, 28px);
+}
+.dashboard { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; }
+.navigation-card, .audio-card, .library {
+  background: #263230;
+  border: 1px solid #40504b;
+  border-radius: 16px;
+  padding: clamp(10px, 1.6vw, 20px);
+}
+.navigation-card, .audio-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.single-screen { display: grid; }
+#app header { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+#app h2 { font-size: clamp(17px, 2.2vw, 24px); margin: 0; }
+#app small, .elapsed { color: #b3c2ba; }
+.route-map { min-height: 62px; flex: 1; background: #233735; border-radius: 8px; overflow: hidden; position: relative; }
+.route-map svg { position: absolute; width: 100%; height: 100%; }
+.instruction { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.distance { white-space: nowrap; color: #b7ebd7; }
+.tile-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.tile-actions button, .library button, #app .menu-access {
+  min-height: 55px; font-size: 1rem; padding: 6px 12px;
+}
+.tile-actions button:disabled { opacity: .5; }
+.record {
+  width: min(40%, 120px); aspect-ratio: 1; margin: auto; border-radius: 50%;
+  background: radial-gradient(circle, #283431 0 4%, #e3b98c 5% 21%, transparent 22%),
+    repeating-radial-gradient(#45554f 0 2px, #35443e 3px 5px);
+}
+.track { overflow-wrap: anywhere; }
+.elapsed { min-height: 1.2em; font-variant-numeric: tabular-nums; }
+.library { height: auto; margin: 16px; }
+.library input { box-sizing: border-box; width: 100%; padding: 12px; margin: 12px 0; font: inherit; }
+.library-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.bottom-bar .menu-access { position: relative; min-height: 55px; padding: 0 14px; font-size: 1rem; }
+#feedback:not(:empty) {
+  z-index: 1; background: #101816; border-radius: 8px; padding: 6px 12px; pointer-events: none;
+}
+#app :focus-visible { outline: 3px solid #ffcf97; outline-offset: 2px; }
+@media (max-height: 400px) {
+  .dashboard, .single-screen { padding: 6px; }
+  .navigation-card, .audio-card { padding: 8px; gap: 4px; }
+  .record { max-height: 50px; width: auto; }
+}
+
+.workspace { min-height: 0; display: flex; }
+.workspace > #app { flex: 1; min-width: 0; container-type: inline-size; }
+#controller-panel {
+  box-sizing: border-box; width: clamp(10rem, 24%, 14rem);
+  overflow: auto; padding: 6px; border-left: 1px solid #49605a; background: #192321;
+}
+#controller-panel header { display: flex; justify-content: space-between; align-items: center; }
+.unpin { min-height: 44px; padding: 4px 10px; font-size: 1rem; }
+.controller-body .hardware { width: 100%; max-width: 12rem; margin: 6px auto; }
+.controller-body .dial { width: 7rem; grid-template-columns: repeat(3, 2.2rem); }
+.controller-body .seek { margin-top: -1rem; }
+.controller-body .seek button { min-height: 3.5rem; }
+@container (max-width: 545px) {
+  .dashboard { grid-template-columns: 1fr; height: auto; }
+  .route-map { min-height: 7rem; }
+  .record { display: none; }
+}

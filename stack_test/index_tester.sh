@@ -2,16 +2,18 @@
 set -eu
 
 usage() {
-    echo "Usage: index_tester.sh [--index FOLDER] [--system PROFILE]"
+    echo "Usage: index_tester.sh [--index FOLDER] [--system PROFILE] [--persist]"
     echo "Profiles live in stack_test/config/systems. The default uses the DMI product version."
     echo "Open FOLDER/index.html in Firefox. Relative folders start at the project root."
 }
 
 folder=center_console
 system_profile=
+persist=false
 while (( $# )); do
     case "$1" in
         -h|--help) usage; exit 0 ;;
+        --persist) persist=true; shift ;;
         --index|--system)
             if (( $# < 2 )) || [[ -z $2 || $2 == --* ]]; then
                 usage >&2; exit 2
@@ -76,9 +78,16 @@ profile_parent=${TMPDIR:-/tmp}
 if [[ -d "$HOME/snap/firefox/common" ]]; then
     profile_parent="$HOME/snap/firefox/common"
 fi
-profile=$(mktemp -d "$profile_parent/index-tester.XXXXXXXX")
-trap 'rm -rf -- "$profile"' EXIT
-mkdir "$profile/chrome"
+if [[ $persist == true ]]; then
+    profile="${XDG_DATA_HOME:-$HOME/.local/share}/car-bark/firefox"
+    if [[ -d "$HOME/snap/firefox/common" ]]; then
+        profile="$HOME/snap/firefox/common/car-bark-preview"
+    fi
+else
+    profile=$(mktemp -d "$profile_parent/index-tester.XXXXXXXX")
+    trap 'rm -rf -- "$profile"' EXIT
+fi
+mkdir -p "$profile/chrome"
 cat > "$profile/user.js" <<'PREFS'
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 user_pref("browser.aboutwelcome.enabled", false);
